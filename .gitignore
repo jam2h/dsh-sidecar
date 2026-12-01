@@ -1,0 +1,19 @@
+# Build and test scratch — never shipped
+node_modules/
+*.log
+
+# Local test harness and captured evidence
+test-evidence/
+sidekick-test-driver/
+research/
+_review_tmp/
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor
+.vscode/
+.idea/
+*.swp

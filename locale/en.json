@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Tutorial sidekick",
+    "description": "Opens an independent side chat in the right Sidebar. Instead of copying the parent conversation's history, it carries a catalog (opening/newest turns verbatim plus importance-ranked middle lines) and a searchable index: details are retrieved on demand via search_tutorial, new turns can be appended with the refresh button, and conclusions can be brought back to the parent in one click. Uses the platform conversation.",
+    "detail": "docs/DETAIL.md"
+  }
+}
