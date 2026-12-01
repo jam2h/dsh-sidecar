@@ -4,6 +4,9 @@ A second conversation in DeepSeek Harness's right sidebar. The main chat stays l
 the digging happens beside it — connected by search and a compressed catalog, not by a
 copied transcript.
 
+> **Early release (0.1.0).** This is the first public version — expect rough edges and
+> possibly bugs. If something breaks, please [open an issue](https://github.com/jam2h/dsh-sidecar/issues).
+
 ![Composer actions](docs/img/composer-actions.png)
 
 <sub>`更新目录` / `带回主对话` live in the composer tool row, left of the model selector, and only inside a side chat.</sub>
@@ -106,6 +109,9 @@ MIT — see [LICENSE](LICENSE).
 
 DeepSeek Harness 右侧栏里的第二个对话。主对话保持轻，细节在侧聊里挖 —— 两边靠检索和
 压缩目录连起来，而不是复制一份历史过去。
+
+> **初版（0.1.0）**：这是第一个公开版本，**可能有 bug**、也可能有没打磨干净的地方。
+> 遇到问题请[提 issue](https://github.com/jam2h/dsh-sidecar/issues)，写清现象和复现步骤。
 
 <sub>`更新目录` / `带回主对话` 在输入框工具行、模型名左边，只在侧聊里出现。侧聊落在「未分组」，
 标题是 `<父对话标题> · 旁注`。</sub>
