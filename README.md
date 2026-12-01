@@ -59,6 +59,22 @@ a `侧聊` button appears under the composer.
 
 This path goes through the npm registry, so it does **not** need to reach github.com.
 
+**Upgrading from 0.1.0**
+
+`0.1.0` cannot work after a package install (it registered under the old unscoped name). A plain
+`add` may keep it, because pnpm honours the version pinned in `pnpm-lock.yaml`. Ask for the
+version explicitly:
+
+```sh
+dsh plugin --profile desktop add @jam2h/dsh-sidecar@0.1.1
+```
+
+Check the installed version with:
+
+```powershell
+(Get-Content "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\@jam2h\dsh-sidecar\package.json" -Raw | ConvertFrom-Json).version
+```
+
 **Offline — from a folder**
 
 1. Download the zip from [Releases](https://github.com/jam2h/dsh-sidecar/releases/latest) and unzip it.
@@ -173,6 +189,21 @@ dsh plugin --profile desktop add @jam2h/dsh-sidecar
 ```
 
 装完**完全退出 DSH 再启动**（不是刷新页面），打开任意对话，输入框下方出现「**侧聊**」按钮。
+
+**从 0.1.0 升级**
+
+`0.1.0` 装包后无法工作（它按旧的裸包名注册）。直接 `add` 可能仍是旧版，因为 pnpm 会沿用
+`pnpm-lock.yaml` 里锁定的版本。请显式指定版本：
+
+```sh
+dsh plugin --profile desktop add @jam2h/dsh-sidecar@0.1.1
+```
+
+用这条命令确认装到的是哪个版本：
+
+```powershell
+(Get-Content "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\@jam2h\dsh-sidecar\package.json" -Raw | ConvertFrom-Json).version
+```
 
 这条路径走 npm registry，**不需要连上 github.com**。
 
