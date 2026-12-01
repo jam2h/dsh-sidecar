@@ -13,9 +13,9 @@ copied transcript.
 > Install this one from **this repository** or from npm as `@jam2h/dsh-sidecar` — the unscoped
 > `dsh-sidecar` package name belongs to another author, so do not install by that name.
 
-> **Early release (0.1.1).** Expect rough edges and possibly bugs. If something breaks,
+> **Early release (0.1.2).** Expect rough edges and possibly bugs. If something breaks,
 > please [open an issue](https://github.com/jam2h/dsh-sidecar/issues).
-> Version 0.1.0 is deprecated on npm — it could not load after a package install; use 0.1.1.
+> Version 0.1.0 is deprecated on npm — it could not load after a package install; use 0.1.2 or newer.
 
 ![Composer actions](docs/img/composer-actions.png)
 
@@ -66,7 +66,7 @@ This path goes through the npm registry, so it does **not** need to reach github
 version explicitly:
 
 ```sh
-dsh plugin --profile desktop add @jam2h/dsh-sidecar@0.1.1
+dsh plugin --profile desktop add @jam2h/dsh-sidecar@0.1.2
 ```
 
 Check the installed version with:
@@ -155,9 +155,9 @@ DeepSeek Harness 右侧栏里的第二个对话。主对话保持轻，细节在
 > 其他同名项目做的是**选中文字追问**（选中一段，在侧边会话里问它）。如果你要找那种，不是这个，继续搜。
 > 安装请从**本仓库**装，或从 npm 装 `@jam2h/dsh-sidecar`（不带 scope 的 `dsh-sidecar` 属于别的作者，不要装那个）。
 
-> **初版（0.1.1）**：**可能有 bug**、也可能有没打磨干净的地方。
+> **初版（0.1.2）**：**可能有 bug**、也可能有没打磨干净的地方。
 > 遇到问题请[提 issue](https://github.com/jam2h/dsh-sidecar/issues)，写清现象和复现步骤。
-> 0.1.0 已在 npm 上标记为弃用——装包后无法加载，请用 0.1.1。
+> 0.1.0 已在 npm 上标记为弃用——装包后无法加载，请用 0.1.2 或更新版本。
 
 <sub>`更新目录` / `带回主对话` 在输入框工具行、模型名左边，只在侧聊里出现。侧聊落在「未分组」，
 标题是 `<父对话标题> · 旁注`。</sub>
@@ -196,7 +196,7 @@ dsh plugin --profile desktop add @jam2h/dsh-sidecar
 `pnpm-lock.yaml` 里锁定的版本。请显式指定版本：
 
 ```sh
-dsh plugin --profile desktop add @jam2h/dsh-sidecar@0.1.1
+dsh plugin --profile desktop add @jam2h/dsh-sidecar@0.1.2
 ```
 
 用这条命令确认装到的是哪个版本：

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2 — 2026-12-01
+
+Documentation only; no code change.
+
+- Ship `CHANGELOG.md` in the package.
+- Document how to leave a stuck 0.1.0 install: a plain `add` keeps the version pinned in
+  `pnpm-lock.yaml`, so the explicit `@0.1.2` form is required. 0.1.1's README carried the old
+  upgrade-less instructions and still told readers not to install by package name, which
+  contradicted its own Install section.
+
 ## 0.1.1 — 2026-12-01
 
 **Fixes a package-install breakage in 0.1.0.** Anyone who installed from npm got a plugin that
