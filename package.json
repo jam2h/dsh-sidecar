@@ -1,6 +1,6 @@
 {
   "name": "@jam2h/dsh-sidecar",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "license": "MIT",
   "author": "jam2h",
   "repository": { "type": "git", "url": "git+https://github.com/jam2h/dsh-sidecar.git" },

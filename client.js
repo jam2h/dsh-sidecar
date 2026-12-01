@@ -36,7 +36,7 @@
  * one new side chat, with a notice beside the button.
  */
 window.__ModuleLoader__.load({
-  id: 'dsh-sidecar',
+  id: '@jam2h/dsh-sidecar',
   factory(require) {
     const React = require('react');
     const h = React.createElement;
