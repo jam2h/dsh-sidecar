@@ -1,7 +1,10 @@
 {
-  "name": "dsh-sidecar",
+  "name": "@jam2h/dsh-sidecar",
   "version": "0.1.0",
   "license": "MIT",
+  "author": "jam2h",
+  "repository": { "type": "git", "url": "git+https://github.com/jam2h/dsh-sidecar.git" },
+  "publishConfig": { "registry": "https://registry.npmjs.org", "access": "public" },
   "type": "module",
   "description": "Right-sidebar sidecar: a second conversation that follows a long tutorial with a catalog plus on-demand retrieval, without pushing the main conversation away.",
   "keywords": ["dsh", "dsh-plugin", "sidecar", "sidebar", "conversation", "tutorial"],

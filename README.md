@@ -46,16 +46,30 @@ copied transcript.
 
 Requires DeepSeek Harness `0.2.2-rc.5` (the `engines.dsh` range is pinned).
 
-**Tested path — from a folder**
+**Recommended — from npm**
+
+```sh
+dsh plugin --profile desktop add @jam2h/dsh-sidecar
+```
+
+Then **quit DSH completely and start it again** (not a page refresh). Open any conversation;
+a `侧聊` button appears under the composer.
+
+This path goes through the npm registry, so it does **not** need to reach github.com.
+
+**Offline — from a folder**
 
 1. Download the zip from [Releases](https://github.com/jam2h/dsh-sidecar/releases/latest) and unzip it.
 2. DSH → **Plugins** → **Add plugin** → pick that **folder** (not a file inside it).
-3. **Quit DSH completely and start it again** — not a page refresh.
+3. **Quit DSH completely and start it again**.
 4. Open any conversation; a `侧聊` button appears under the composer.
 
-**From the repository URL** — point *Add plugin* at `https://github.com/jam2h/dsh-sidecar`.
-Not verified end-to-end: it runs through pnpm and can fail on Windows with `ERR_PNPM_EPERM`,
-or on networks that cannot reach github.com. If it fails, use the folder above.
+**From the repository URL — known to fail on some networks**
+
+Point *Add plugin* at `https://github.com/jam2h/dsh-sidecar`. DSH first probes github.com with a
+**5-second timeout**; on networks where that probe exceeds 5s the install is refused before pnpm
+even starts (the log shows `connection to github.com timed out after 5000ms`). If that happens,
+use the npm or folder path above.
 
 If the button never appears, open the console (F12) and look for `sidecar` errors.
 
@@ -149,16 +163,29 @@ DeepSeek Harness 右侧栏里的第二个对话。主对话保持轻，细节在
 
 需要 DeepSeek Harness `0.2.2-rc.5`（`engines.dsh` 已锁范围）。
 
-**已验证：解压安装**
+**推荐：从 npm 装**
+
+```sh
+dsh plugin --profile desktop add @jam2h/dsh-sidecar
+```
+
+装完**完全退出 DSH 再启动**（不是刷新页面），打开任意对话，输入框下方出现「**侧聊**」按钮。
+
+这条路径走 npm registry，**不需要连上 github.com**。
+
+**离线：解压安装**
 
 1. 从 [Releases](https://github.com/jam2h/dsh-sidecar/releases/latest) 下载 zip 并解压
 2. DSH → **Plugins** → **Add plugin** → 选那个**文件夹**（不是里面的文件）
 3. **完全退出 DSH 再启动** —— 不是刷新页面
 4. 打开任意对话，输入框下方出现「**侧聊**」按钮
 
-> 也可以让 **Add plugin** 指向仓库地址 `https://github.com/jam2h/dsh-sidecar`，但这条路径
-> 走 pnpm，**未做端到端验证**：Windows 下未提权可能报 `ERR_PNPM_EPERM`，无法直连
-> github.com 时会超时。遇到任一种，回到上面的解压安装。
+**仓库地址安装：部分网络下会失败**
+
+让 **Add plugin** 指向 `https://github.com/jam2h/dsh-sidecar` 也可以，但 DSH 装之前会先探测
+github.com，**超时只有 5 秒**；网络到 GitHub 超过 5 秒就直接判失败，pnpm 根本没开始跑
+（日志里是 `connection to github.com timed out after 5000ms`）。遇到这种情况，用上面的 npm
+或解压安装。
 
 按钮不出现就按 F12，看 console 里有没有 `sidecar` 相关报错。
 
