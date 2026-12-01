@@ -95,6 +95,18 @@ const OMITTED_LINE_RESERVE = 40;
  * turn and saying so reads better than a row of stubs.
  */
 const MIN_TURN_CHARS = 60;
+/**
+ * How many times a startup catalog injection is retried.
+ *
+ * `agent.inject` only queues into the pending inbox, and any `agent.cancel()`
+ * before the first turn claims the batch clears that inbox (`inbox.clear()`),
+ * dropping the catalog with `outcome: 'canceled'`. The race is real: it was
+ * observed in a side chat created on 2026-12-01 whose catalog never reached the
+ * model, and the side chat then could not even refresh its catalog afterwards.
+ */
+const INJECT_ATTEMPTS = 3;
+/** Delay before checking whether an injection survived, in ms. */
+const INJECT_VERIFY_DELAY_MS = 200;
 /** Session ids this plugin accepts: printable ASCII, bounded length. */
 const ID_RE = /^[\x21-\x7E]{1,200}$/;
 /** Tool names the Host registry accepts. */
@@ -613,15 +625,6 @@ async function primeLocked(plugin, payload) {
   restrictSideTools(plugin, agent);
 
   if (markdown !== '') {
-    // `source.kind` must be a non-empty string and must not be `'plugin'`: the
-    // V4 format rejects that outright and the session could never be reopened.
-    const message = {
-      id: `sidecar-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
-      role: 'user',
-      content: [{ type: 'text', text: markdown }],
-      source: { kind: SOURCE_KIND, form: 'instructions' },
-    };
-
     // Delivery goes through the Agent's inbox, and must. The session format
     // requires the first surface event of a log to be the Agent's own
     // `system/message` (dsh-session-format-v3-to-v4/src/relationships.ts:126,
@@ -633,8 +636,13 @@ async function primeLocked(plugin, payload) {
     //
     // `inject` queues the message without waking the Agent, so it becomes a
     // durable context row when the first question claims its batch, ordered
-    // ahead of that question.
-    agent.inject(message);
+    // ahead of that question. That queued state is also its weakness: a cancel
+    // before the claim clears it (see INJECT_ATTEMPTS), so the delivery is
+    // verified and retried instead of assumed.
+    const delivered = await injectCatalog(plugin, agent, sideSessionId, markdown);
+    if (delivered === undefined) {
+      throw new PublicError('启动内容没有送达侧聊，请重试');
+    }
   }
 
   primed.add(sideSessionId);
@@ -783,17 +791,24 @@ async function refreshLocked(plugin, payload) {
   if (sideSessionId === parentSessionId) throw new PublicError('侧聊会话不能与主会话相同');
 
   // Parse the covered-turn watermark from the side's last instructions message.
+  //
+  // A side chat can legitimately have no catalog in its log: `agent.inject`
+  // queues into the pending inbox, and any `agent.cancel()` before the first
+  // turn runs clears that inbox (`inbox.clear()` → `outcome: 'canceled'`), so the
+  // catalog never becomes a durable message. That is a real state, not a user
+  // error — the button must repair it by injecting a full catalog, which is what
+  // `coveredTurn = 0` means downstream. Refusing here left those side chats with
+  // no way forward at all.
   let coveredTurn = 0;
+  let hasCatalog = false;
   try {
     const snapshot = await ctx.sessionQuery.readSession(sideSessionId);
     const lastInstructions = lastInstructionsText(Array.isArray(snapshot?.events) ? snapshot.events : []);
-    // N1 (log-based guard): also covers a config flip after prime — a side chat
-    // with no startup instructions has no watermark to extend, whatever the
-    // config says now.
-    if (lastInstructions === undefined) throw new PublicError('这个侧聊没有启动目录，无法增量更新；请 Shift+点击「侧聊」重开');
-    coveredTurn = catalogCoveredTurn(lastInstructions);
+    if (lastInstructions !== undefined) {
+      coveredTurn = catalogCoveredTurn(lastInstructions);
+      hasCatalog = true;
+    }
   } catch (error) {
-    if (error instanceof PublicError) throw error;
     plugin.ctx.logger?.warn?.('sidecar: could not read the side chat for refresh', error);
     throw new PublicError('读取侧聊会话失败，请稍后重试');
   }
@@ -807,8 +822,34 @@ async function refreshLocked(plugin, payload) {
     throw new PublicError('读取主对话原文失败，请稍后重试');
   }
 
-  const increment = buildCatalogIncrement(index, plugin.cfg, coveredTurn);
-  if (increment.addedTurns === 0) return { addedTurns: 0 };
+  // No watermark to extend: emit a complete catalog instead of an increment.
+  // The startup generator is the right tool here — it produces the same header
+  // the side chat would have received at prime, so nothing downstream needs a
+  // second format. (`buildCatalogIncrement` with coveredTurn = 0 would also
+  // cover every turn, but it would label the result "之前那份目录仍然有效",
+  // which is false when there is no earlier catalog.)
+  let markdown;
+  let addedTurns;
+  let fromTurn;
+  let toTurn;
+  if (hasCatalog) {
+    const increment = buildCatalogIncrement(index, plugin.cfg, coveredTurn);
+    if (increment.addedTurns === 0) return { addedTurns: 0 };
+    markdown = increment.markdown;
+    addedTurns = increment.addedTurns;
+    fromTurn = increment.fromTurn;
+    toTurn = increment.toTurn;
+  } else {
+    const catalog = buildCatalog(index, plugin.cfg, parentSessionId);
+    if (index.chat.length === 0) return { addedTurns: 0 };
+    markdown = catalog.markdown;
+    // `buildCatalog` reports only `{ markdown, unselected }`; the newest turn is
+    // read off the index itself rather than re-derived from the rendered text.
+    const newest = index.chat.reduce((max, record) => (record.turn > max ? record.turn : max), 0);
+    addedTurns = newest;
+    fromTurn = 1;
+    toTurn = newest;
+  }
 
   const agent = ctx.agents.get(sideSessionId) ?? (await resolveAgent(ctx, sideSessionId));
   if (agent === undefined) throw new PublicError('侧聊当前没有活动会话，无法更新目录');
@@ -818,17 +859,76 @@ async function refreshLocked(plugin, payload) {
   const message = {
     id: `sidecar-refresh-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
     role: 'user',
-    content: [{ type: 'text', text: increment.markdown }],
+    content: [{ type: 'text', text: markdown }],
     source: { kind: SOURCE_KIND, form: 'instructions' },
   };
   agent.inject(message);
 
   return {
-    fromTurn: increment.fromTurn,
-    toTurn: increment.toTurn,
-    addedTurns: increment.addedTurns,
-    chars: increment.chars,
+    fromTurn,
+    toTurn,
+    addedTurns,
+    chars: markdown.length,
+    full: hasCatalog ? undefined : true,
   };
+}
+
+/**
+ * Deliver a startup catalog to a side chat, verifying it survived.
+ *
+ * `agent.inject` only queues. A cancel before the first turn claims the batch
+ * clears the inbox, and the dropped message is recorded as an
+ * `agent/inbox/spliced` event with `outcome: 'canceled'` — that record is the
+ * only reliable signal, because a message that was merely claimed leaves no
+ * 'canceled' mark and a message that is still pending is not in the log at all.
+ * So the check is "did a cancel appear after we injected?", not "is the message
+ * still there?". Each attempt uses a fresh id (the inbox rejects a duplicate
+ * pending id); an unverifiable read counts as delivered, since retrying blind
+ * could inject the catalog twice.
+ * @param plugin - plugin state.
+ * @param agent - the side chat's agent.
+ * @param sideSessionId - the side session.
+ * @param text - the catalog body.
+ * @returns the delivered message id, or undefined when every attempt was cleared.
+ */
+async function injectCatalog(plugin, agent, sideSessionId, text) {
+  const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  for (let attempt = 0; attempt < INJECT_ATTEMPTS; attempt += 1) {
+    if (attempt > 0) await pause(INJECT_VERIFY_DELAY_MS * attempt);
+    const message = {
+      id: `sidecar-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
+      role: 'user',
+      content: [{ type: 'text', text }],
+      source: { kind: SOURCE_KIND, form: 'instructions' },
+    };
+    // Baseline so only cancels that happen *after* this injection are counted:
+    // an earlier cancel in the log belongs to somebody else's message.
+    let baseline;
+    try {
+      const snapshot = await plugin.ctx.sessionQuery.readSession(sideSessionId);
+      baseline = Array.isArray(snapshot?.events) ? snapshot.events.length : undefined;
+    } catch (error) {
+      plugin.ctx.logger?.warn?.('sidecar: could not baseline the startup delivery', error);
+      baseline = undefined;
+    }
+    agent.inject(message);
+    await pause(INJECT_VERIFY_DELAY_MS);
+    if (baseline === undefined) return message.id;
+    let cleared = false;
+    try {
+      const snapshot = await plugin.ctx.sessionQuery.readSession(sideSessionId);
+      const events = Array.isArray(snapshot?.events) ? snapshot.events : [];
+      cleared = events
+        .slice(baseline)
+        .some((event) => event?.type === 'agent/inbox/spliced' && event.data?.outcome === 'canceled');
+    } catch (error) {
+      plugin.ctx.logger?.warn?.('sidecar: could not verify the startup delivery', error);
+      return message.id;
+    }
+    if (!cleared) return message.id;
+    plugin.ctx.logger?.warn?.('sidecar: startup catalog was cleared, retrying', { attempt });
+  }
+  return undefined;
 }
 
 /**
