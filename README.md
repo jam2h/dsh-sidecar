@@ -4,6 +4,14 @@ A second conversation in DeepSeek Harness's right sidebar. The main chat stays l
 the digging happens beside it — connected by search and a compressed catalog, not by a
 copied transcript.
 
+> **Name collision — this is not the only `dsh-sidecar`.** Two unrelated plugins share the
+> same name on GitHub (and the npm package name `dsh-sidecar` belongs to another author).
+> This one is built around a **catalog plus on-demand retrieval of the main conversation**:
+> the side chat opens with a map of the main thread and queries it by keyword, turn, time or
+> file. The other projects focus on **selected-passage Q&A** (select text, ask about it in a
+> side session). If that is what you are looking for, this is not it — keep searching.
+> Install this one from **this repository**, not by package name.
+
 > **Early release (0.1.0).** This is the first public version — expect rough edges and
 > possibly bugs. If something breaks, please [open an issue](https://github.com/jam2h/dsh-sidecar/issues).
 
@@ -109,6 +117,11 @@ MIT — see [LICENSE](LICENSE).
 
 DeepSeek Harness 右侧栏里的第二个对话。主对话保持轻，细节在侧聊里挖 —— 两边靠检索和
 压缩目录连起来，而不是复制一份历史过去。
+
+> **重名说明：这不是唯一的 `dsh-sidecar`。** GitHub 上另有两个互不相关的同名插件，npm 上的 `dsh-sidecar` 包名也属于别的作者。
+> **这个**的核心是「主对话目录 + 按需检索」：侧聊打开时拿到一张主对话的地图，之后按关键词、轮次、时间或文件去查。
+> 其他同名项目做的是**选中文字追问**（选中一段，在侧边会话里问它）。如果你要找那种，不是这个，继续搜。
+> 安装请从**本仓库**装，不要用包名。
 
 > **初版（0.1.0）**：这是第一个公开版本，**可能有 bug**、也可能有没打磨干净的地方。
 > 遇到问题请[提 issue](https://github.com/jam2h/dsh-sidecar/issues)，写清现象和复现步骤。
