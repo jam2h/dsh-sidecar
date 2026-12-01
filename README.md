@@ -71,7 +71,17 @@ install, the version differs).
    load at startup.
 4. Open any conversation; a `侧聊` button appears under the composer.
 
-**From a repository** — point *Add plugin* at the repository URL instead.
+**From a repository** — point *Add plugin* at `https://github.com/jam2h/dsh-sidecar`.
+This path runs through pnpm: it clones the repository and writes into
+`~/.dsh/profiles/<profile>/node_modules`.
+
+Not verified end-to-end. Two failure modes seen on Windows:
+
+- `ERR_PNPM_EPERM` — the installer subprocess cannot write to `node_modules` unless DSH
+  runs elevated.
+- `connection to github.com timed out` — the clone needs direct access to github.com.
+
+If either happens, use the folder/zip install above. That path is tested.
 
 If the button never appears, open the console (F12) and look for `sidecar` errors.
 
@@ -177,6 +187,8 @@ Read this part before installing.
 
 - **The catalog can be outdated.** It is generated when the side chat is opened (or last
   refreshed). Use `更新目录`, or just ask — retrieval always sees the current main chat.
+- **Side chats do not sync by themselves.** Turns added to the main conversation are pulled
+  only when you click `更新目录` in the side chat.
 - **One side chat per main conversation.** Shift+click replaces the pointer; the old side
   chat remains in the sidebar but the button will not reopen it.
 - **The middle of the catalog is a selection, not everything.** Use the tool.
@@ -228,6 +240,10 @@ MIT — see [LICENSE](LICENSE).
 2. DSH → **Plugins** → **Add plugin** → 选那个**文件夹**（不是里面的文件）。
 3. **完全退出 DSH 再启动**——不是刷新页面。宿主面路由在启动时加载。
 4. 打开任意对话，输入框下方出现「**侧聊**」按钮。
+
+> 也可以让 **Add plugin** 指向仓库地址 `https://github.com/jam2h/dsh-sidecar`，但这条路径
+> 走 pnpm + git clone，**未做端到端验证**：Windows 下未提权运行可能报 `ERR_PNPM_EPERM`，
+> 无法直连 github.com 时会超时。遇到任一种，回到上面的解压安装。
 
 ## 怎么用
 
@@ -315,6 +331,7 @@ MIT — see [LICENSE](LICENSE).
 ## 已知限制（别当 bug）
 
 - **目录会过期**：它是快照。点「更新目录」或直接问（检索永远最新）。
+- **侧聊不会自动同步**：主对话新增的轮次，只有你在侧聊里点「更新目录」才会补进来。
 - **一个主对话只记一个侧聊**：Shift+点击替换记录，旧侧聊仍在列表里但按钮不再打开它。
 - **目录中部是挑选过的**，不是全部。用工具查。
 - **`pull` 的去重信息在重启后丢失**，重复搬同一段会重复占上下文（功能正常）。
